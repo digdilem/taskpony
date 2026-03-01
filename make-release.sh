@@ -65,7 +65,7 @@ echo "Will wait for 3 minutes and then restart the demo instance..."
 
 sleep 180
 
- /root/koyeb services redeploy qualified-eleanore/taskpony
+ /root/koyeb services redeploy relieved-irma-digital-dilemma2-5693a6d5/taskpony
 
 
 # End of file
