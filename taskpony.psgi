@@ -2238,9 +2238,7 @@ sub show_quickswitcher { # show_quickswitcher() - Show the quickswitcher which i
             <!-- Quickswitcher pill for list $list->{'Title'} -->
             <a href="/list/$list->{'id'}" class="badge rounded-pill" style="background-color: $list->{'Colour'}; text-decoration: none;" data-bs-toggle="tooltip" data-bs-placement="auto" title="$title">$list->{'ActiveTaskCount'}</a>
             ~;
-
         }
-
 
     $html .= qq~</div>~;
     return $html;
