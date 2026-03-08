@@ -50,7 +50,7 @@ our $config = {
 # Global variables that are used throughout - do not change these.
 our $global = {
     app_title => 'Taskpony',                    # Name of app
-    app_version => '0.6',                       # Version of app
+    app_version => '0.7',                       # Version of app
     database_schema_version => 3,               # Target database schema version. If config value is below this, then auto upgrade will be attempted.
     github_version_url => 'https://api.github.com/repos/digdilem/taskpony/releases/latest',     # Used to get latest version for upgrade notification
     app_releases_page => 'https://github.com/digdilem/taskpony',                                # Where new versions are
