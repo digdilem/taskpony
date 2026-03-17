@@ -1,4 +1,4 @@
-# We don't want to sync the database to/from the repo
+# We don't want to sync the database to/from the repo.
 db/
 .env
 .vscode/
