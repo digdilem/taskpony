@@ -866,7 +866,7 @@ sub show_tasks_all {    # Loop through all active lists and show a panel for eac
 
     while (my $list = $lists_sth->fetchrow_hashref()) {
         $html .= start_card($list->{'Title'}, '', 0);
-        $html .= show_tasks(1, $list->{'id'}, 1);  # Show active tasks for this list, not hidden
+        $html .= show_tasks(1, $list->{'id'}, 1, 0, 0, 1);  # Show active tasks for this list, not hidden, hide datatables
         $html .= end_card(0);
         }
 
@@ -1034,15 +1034,17 @@ sub show_alert { # show_alert() - Check ConfigTb for last_alert and if found, sh
         }
     } # End show_alert()
 
-sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_recurring, $show_orphaned)
+sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_recurring, $show_orphaned, $hide_datatables)
     # Return HTML table of tasks with given status (1=active,2=completed) for given list_id (1=all lists)
     # If $show_recurring is 1, shows all recurring tasks regardless of status
     # If $show_orphaned is 1, shows all active tasks that do not belong to an active list.
+    # if $hide_datatables is 1, table id will be hidden to suppress datatables
 
     my ($status, $list_id_param, $not_hidden, $show_recurring, $show_orphaned) = @_;
     $page->{'list_id'} = $list_id_param;
     $show_recurring = $show_recurring // 0;  # Default to 0 if not provided
     $show_orphaned = $show_orphaned // 0;    # Default to 0 if not provided
+    $hide_datatables = $hide_datatables // 0;    # Default to 0 if not provided
 
     # Build SQL query
     my $sql = "
@@ -1095,9 +1097,12 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
     my $hidden_string = 'dt-hidden';
     if ($not_hidden == 1) { $hidden_string = ''; }  # Don't be smart if we're explicitly told not to be, such as displaying multiple lists
 
+    my $tasks_id_name = "tasks";
+    if ($hide_datatables == 1) { $tasks_id_name = "tasks_no_dt"; }
+
     my $html = qq~
         <!-- Start show_tasks() -->
-        <table id="tasks" class="display hover table-striped $hidden_string mb-3" style="width:90%">
+        <table id="$tasks_id_name" class="display hover table-striped $hidden_string mb-3" style="width:90%">
             <thead>
                 <tr>
                     <th>&nbsp;</th>
