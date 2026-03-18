@@ -10,12 +10,32 @@ RUN apt-get update && \
     libsqlite3-dev && \
     cpanm --notest Carton Starman && \
     rm -rf /var/lib/apt/lists/* /root/.cpanm
->>>>>>>>> Temporary merge branch 2
+=======
+# --- Stage 1: The Builder ---
+FROM perl:5.38 AS builder
+
+# Install system dependencies needed for building/compiling
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libsqlite3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN cpanm --notest Carton
+>>>>>>> origin/main
 
 WORKDIR /opt/taskpony
 COPY cpanfile cpanfile.snapshot* ./
 
-<<<<<<<<< Temporary merge branch 1
+<<<<<<< HEAD
+# Copy dependency files first for better Docker layer caching
+COPY cpanfile* ./
+
+# Install app dependencies via Carton
+# This will now succeed because build-essential is present
+RUN carton install
+
+# Copy the rest of your application code
+=======
 # Install dependencies into a local directory (local/)
 RUN carton install --deployment
 
@@ -31,32 +51,12 @@ COPY --from=builder /opt/taskpony/local /opt/taskpony/local
 COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy only necessary application files
-=========
-# Copy dependency files first for better Docker layer caching
-COPY cpanfile* ./
-
-# Install app dependencies via Carton
-# This will now succeed because build-essential is present
-RUN carton install
-
-# Copy the rest of your application code
->>>>>>>>> Temporary merge branch 2
+>>>>>>> origin/main
 COPY static/ static/
 COPY taskpony.psgi taskpony.psgi
 COPY README.md README.md
 
-<<<<<<<<< Temporary merge branch 1
-# Set environment so Perl knows where to find the 'carton' libraries
-ENV PERL5LIB="/opt/taskpony/local/lib/perl5"
-ENV PATH="/opt/taskpony/local/bin:${PATH}"
-
-EXPOSE 5000
-
-# Run as a non-root user (Standard practice for hardened images)
-USER 1000
-
-CMD ["plackup", "-p", "5000", "taskpony.psgi"]
-=========
+<<<<<<< HEAD
 # Set environment paths so Perl finds the libraries installed by Carton
 ENV PERL5LIB="/opt/taskpony/local/lib/perl5"
 ENV PATH="/opt/taskpony/local/bin:${PATH}"
@@ -69,4 +69,15 @@ EXPOSE 5000
 CMD ["carton", "exec", "plackup", "-p", "5000", "taskpony.psgi"]
 
 # End of file
->>>>>>>>> Temporary merge branch 2
+=======
+# Set environment so Perl knows where to find the 'carton' libraries
+ENV PERL5LIB="/opt/taskpony/local/lib/perl5"
+ENV PATH="/opt/taskpony/local/bin:${PATH}"
+
+EXPOSE 5000
+
+# Run as a non-root user (Standard practice for hardened images)
+USER 1000
+
+CMD ["plackup", "-p", "5000", "taskpony.psgi"]
+>>>>>>> origin/main
