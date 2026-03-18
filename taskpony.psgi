@@ -1311,7 +1311,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
         ~;
     } # End tasks loop
 
-    # Close table and add JS script to reload page if database has changed (Stats table page only)
+    # Close table and add JS script to reload page if database has changed (Stats table page only).
     $html .= qq~
             </tbody>
         </table>
