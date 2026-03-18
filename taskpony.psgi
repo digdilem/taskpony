@@ -187,7 +187,8 @@ my $app = sub {
     # Action /task_edit/nn - Show edit form for task nn, or if POST, update task nn and redirect to home page. Function returns full html
     if ($req->path =~ m{^/task_edit/(\d+)$})            { $res->body(action_task_edit($1));   return $res->finalize; }
     # Action /task_add - Show add task form (No number)
-    if ($req->path eq "/task_add")                      { $res->body(action_task_add());       return $res->finalize; }
+    #if ($req->path eq "/task_add")                      { $res->body(action_task_add());       return $res->finalize; }
+    if ($req->path =~ m{^/task_add/(\d+)$})            { $res->body(action_task_add($1));   return $res->finalize; }
     # Export all tasks to CSV file and download
     if ($req->path eq "/tasks_export_all")              { return action_tasks_export_all(); }
 
@@ -1311,7 +1312,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
         ~;
     } # End tasks loop
 
-    # Close table and add JS script to reload page if database has changed (Stats table page only).
+    # Close table and add JS script to reload page if database has changed (Stats table page only)
     $html .= qq~
             </tbody>
         </table>
@@ -1368,7 +1369,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                 $smallicons->{'edit'}
             </a>
 
-            <a href="/task_add" class="text-$config->{'cfg_header_colour'} text-decoration-none"
+            <a href="/task_add/$page->{'list_id'}" class="text-$config->{'cfg_header_colour'} text-decoration-none"
             data-bs-toggle="tooltip" data-bs-placement="auto"
             title="Add a new task">
                 $smallicons->{'plus'}
@@ -2901,6 +2902,7 @@ sub action_list_archive { # Make List nn archived by setting DeletedDate to curr
     } # End action_list_archive
 
 sub action_task_add { # Show the add task form
+    my $list_id = shift || $page->{'default_listid'};
     my $html = header(0);
     $html .= qq~
         <div class="container py-2">
