@@ -1040,7 +1040,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
     # If $show_orphaned is 1, shows all active tasks that do not belong to an active list.
     # if $hide_datatables is 1, table id will be hidden to suppress datatables
 
-    my ($status, $list_id_param, $not_hidden, $show_recurring, $show_orphaned) = @_;
+    my ($status, $list_id_param, $not_hidden, $show_recurring, $show_orphaned, $hide_datatables) = @_;
     $page->{'list_id'} = $list_id_param;
     $show_recurring = $show_recurring // 0;  # Default to 0 if not provided
     $show_orphaned = $show_orphaned // 0;    # Default to 0 if not provided
