@@ -7,6 +7,8 @@ function playTaskCompleteSound() {
   const gain = ctx.createGain();
 
   osc.type = "sine";
+
+  // Fixed, consistent sound
   osc.frequency.setValueAtTime(1200, ctx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.06);
 
@@ -18,6 +20,4 @@ function playTaskCompleteSound() {
 
   osc.start();
   osc.stop(ctx.currentTime + 0.06);
-  osc.frequency.setValueAtTime(1100 + Math.random()*200, ctx.currentTime);
 }
-
