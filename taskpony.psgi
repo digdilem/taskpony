@@ -2682,7 +2682,7 @@ sub action_task_edit { # Show the edit form for task nn. Function returns full h
             $html .= start_card("Edit Task #$task_id - $task_status", $icons->{'edit'}, 0);
 
             $html .= qq~
-                        <form method="post" action="/task_form_edit/$task_id" class="row g-3">
+                        <form method="post" action="/task_form_edit/$task_id" class="row g-3" id="editTaskForm">
 
                             <div class="col-12">
                             <label class="form-label">Title</label>
@@ -2782,6 +2782,19 @@ sub action_task_edit { # Show the edit form for task nn. Function returns full h
                             </p>
                             </div>
                         </form>
+                    <!-- Script to add CTRL+ENTER to submit the form from inside the textarea -->
+                    <script>
+                        const textarea = document.getElementById("description");
+                        const form = document.getElementById("taskForm");
+
+                        textarea.addEventListener("keydown", function (e) {
+                            // Only act if THIS textarea is the active element
+                            if (document.activeElement === textarea && e.ctrlKey && e.key === "Enter") {
+                                e.preventDefault();
+                                form.submit();
+                            }
+                        });
+                    </script>
                 ~;
 
                 $html .= end_card(0);
