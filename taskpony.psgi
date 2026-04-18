@@ -2782,13 +2782,13 @@ sub action_task_edit { # Show the edit form for task nn. Function returns full h
                             </p>
                             </div>
                         </form>
+
                     <!-- Script to add CTRL+ENTER to submit the form from inside the textarea -->
                     <script>
                         const textarea = document.getElementById("description");
-                        const form = document.getElementById("taskForm");
+                        const form = document.getElementById("editTaskForm");
 
                         textarea.addEventListener("keydown", function (e) {
-                            // Only act if THIS textarea is the active element
                             if (document.activeElement === textarea && e.ctrlKey && e.key === "Enter") {
                                 e.preventDefault();
                                 form.submit();
