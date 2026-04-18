@@ -2699,6 +2699,7 @@ sub action_task_edit { # Show the edit form for task nn. Function returns full h
                             <label class="form-label">Description</label>
                             <textarea
                                 name="Description"
+                                id="description"
                                 class="form-control bg-dark text-white border-secondary"
                                 rows="4"
                                 maxlength="2000"
