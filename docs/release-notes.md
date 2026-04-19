@@ -2,6 +2,10 @@
 
 ## To upgrade, follow the [Upgrade Instructions](../README.md#upgrading)
 
+# 0.7
+- CTRL+ENTER key combo added to Task Edit form to submit when in the description textarea.
+- Changed sort of Archived-Lists from DeletedDate to Title
+
 # 0.6
 
 - This is almost a full rewrite to split all operations into their own functions to make ongoing development easier and safer. This was a huge operation and also included a lot of new and changed features as I re-assessed the whole project and where I felt it should be going. Despite that, full backward compatibility is kept so upgrading is as simple as before.
