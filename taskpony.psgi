@@ -1747,7 +1747,7 @@ sub show_lists { # show_lists() - Show all lists with stats on how many active a
                 <tbody>
     ~;
     my $deleted_list_sth = $dbh->prepare(
-        'SELECT id, Title, DeletedDate FROM ListsTb WHERE DeletedDate IS NOT NULL AND id != 1 ORDER BY Title DESC'
+        'SELECT id, Title, DeletedDate FROM ListsTb WHERE DeletedDate IS NOT NULL AND id != 1 ORDER BY Title ASC'
         );  # Don't select ListsTb.id=1, "All"
     $deleted_list_sth->execute();
     # Step through deleted lists
