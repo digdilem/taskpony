@@ -118,6 +118,7 @@ my $icons = {
     xcircle => build_tabler_icon('XCircle'),  # X in circle icon
     fileexport => build_tabler_icon('FileExport'),  # File export icon
     unlink => build_tabler_icon('Unlink'),  # Unlink / link with slash icon
+    search=> build_tabler_icon('Search'),  # Search icon
     };
 
 my $smallicons = { # Similar idea as above, but these are coloured in the current highlight colour
