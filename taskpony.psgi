@@ -2653,7 +2653,7 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
     my $html = header(0);
     $html .= start_card("Search Results for '$search_term'", $icons->{'search'}, 0);
 
-    my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) AND DeletedDate IS NULL ORDER BY AddedDate DESC");
+    my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) ORDER BY AddedDate DESC");
     my $like_term = '%' . $search_term . '%';
     $sth->execute($like_term, $like_term);
 
