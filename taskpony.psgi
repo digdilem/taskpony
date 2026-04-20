@@ -2714,7 +2714,7 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
           <tr>
             <th>Title</th>
             <th>List</th>
-            <th>Added</th>
+            <th>Completed</th>
             <th>Status</th>
           </tr>
         </thead>
