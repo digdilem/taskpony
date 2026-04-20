@@ -43,6 +43,7 @@ our $config = {
     cfg_background_image => 'on',               # Whether to display a background image
     cfg_show_quickswitcher => 'on',             # Whether to enable quickswitch (Colour buttons at the top)
     cfg_play_sound => 'off',                    # Whether to play a sound on task completion
+    cfg_show_search => 'on',
     database_schema_version => 1,               # Default. Don't ever change this. Current version will be read from the database on startup on existing installs.
     };
 
@@ -591,6 +592,45 @@ sub header {
                 </a>
                 ~;
                 } # End active/completed button
+
+                # Show search button if configured
+                if ($config->{cfg_show_search} eq 'on') {
+                    $html .= qq~
+                    <div class="d-inline-flex align-items-center" id="search-widget">
+                        <button type="button"
+                            class="btn btn-sm btn-$config->{'cfg_header_colour'} d-inline-flex align-items-center"
+                            data-bs-toggle="tooltip" data-bs-placement="auto" title="Search Tasks"
+                            onclick="toggleSearchBox(this)" >
+                            $icons->{'search'}
+                        </button>
+                        <form method="POST" action="/search/" class="d-none ms-1 d-inline-flex align-items-center" id="search-form">
+                            <input type="text" name="q" id="search-input"
+                                class="form-control form-control-sm"
+                                style="width:0;transition:width 0.3s ease;overflow:hidden;"
+                                placeholder="Search..." autocomplete="off" />
+                            <button type="submit"
+                                class="btn btn-sm btn-$config->{'cfg_header_colour'} ms-1">
+                                Go
+                            </button>
+                        </form>
+                    </div>
+                    <script>
+                    function toggleSearchBox(btn) {
+                        var form = document.getElementById('search-form');
+                        var input = document.getElementById('search-input');
+                        if (form.classList.contains('d-none')) {
+                            form.classList.remove('d-none');
+                            // Animate width open
+                            setTimeout(function(){ input.style.width = '160px'; }, 10);
+                            input.focus();
+                        } else {
+                            input.style.width = '0';
+                            setTimeout(function(){ form.classList.add('d-none'); }, 310);
+                        }
+                    }
+                    </script>
+                    ~;
+                }
 
                 $html .= qq~
                 <a href="/lists"
