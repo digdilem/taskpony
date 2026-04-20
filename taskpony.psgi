@@ -2695,7 +2695,7 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
     $html .= qq~
         </tbody>
       </table>
-      <div class="$config->{'cfg_header_colour'}">$active_task_hits hits active tasks found for search term '$search_term'.</div>
+      <div class="text-$config->{'cfg_header_colour'}">$active_task_hits active tasks found for search term '$search_term'.</div>
       ~;
 
     if ($active_task_hits == 0) {
@@ -2745,7 +2745,7 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
     $html .= qq~
         </tbody>
       </table>
-      <div class="$config->{'cfg_header_colour'}">$inactive_task_hits hits inactive tasks found for search term '$search_term'.</div>
+      <div class="text-$config->{'cfg_header_colour'}">$inactive_task_hits inactive tasks found for search term '$search_term'.</div>
       ~;
 
     if ($inactive_task_hits == 0) {
