@@ -2015,6 +2015,7 @@ sub show_settings { # show_settings() - Show a form with all the configurable se
             $html .= config_show_option('cfg_version_check','Check for new versions','If checked, Taskpony will occasionally check for new versions of itself and show a small badge in the footer if one is available','check',0,0);
             $html .= config_show_option('cfg_header_colour','Default Highlight Colour','Select default colour for panel header backgrounds and highlights','colour',0,0);
             $html .= config_show_option('cfg_background_image','Enable background image','If checked, an JPG can be uploaded through this form below and will be used as a background','check',0,0);
+            $html .= config_show_option('cfg_show_search','Enable search button','If checked, the search button will be displayed at the top of the page','check',0,0);
 
         $html .= qq~
 
