@@ -2652,25 +2652,50 @@ sub human_friendly_date { # human_friendly_date($db_date) - Convert a database d
 sub show_search_results { # show_search_results($search_term) - Show search results page for a given search term.
     my ($search_term) = @_;
     my $html = header(0);
-    $html .= start_card("Search Results for '$search_term'", $icons->{'search'}, 0);
 
-    my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) ORDER BY AddedDate DESC");
+    # First card for active tasks
+    $html .= start_card("Search Results for '$search_term' (Active)", $icons->{'search'}, 0);
+
+    my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) AND Status = 1 ORDER BY AddedDate DESC");
     my $like_term = '%' . $search_term . '%';
     $sth->execute($like_term, $like_term);
 
-    while (my $task = $sth->fetchrow_hashref()) {
+    $html .= qq~
+      <table id="search_tasks_active" class="display hover table-striped mb-3" style="width:90%">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>List</th>
+            <th>Added</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+        ~;
+
+    while (my $task = $sth->fetchrow_hashref()) {  # Main loop
         my $title = html_escape($task->{'Title'});
         my $description = html_escape($task->{'Description'} // '');
         my $added_date = human_friendly_date($task->{'AddedDate'});
         my $status = ($task->{'Status'} == 1) ? 'Active' : 'Completed';
+        ###############################################
 
         $html .= qq~
-            <div class="mb-3">
-                <h5><a href="/task/$task->{id}">$title</a> <small class="text-muted">($status, added $added_date)</small></h5>
-                <p>$description</p>
-            </div>
-            ~;
-        }
+          <tr>
+            <td><a href="/task/$task->{id}">$title</a></td><br>
+            <td>~ . html_escape(single_db_value("SELECT Title FROM ListsTb WHERE id = ?", $task->{'ListId'})) . qq~</td>
+            <td>$added_date</td>
+            <td>$status</td>
+          </tr>
+          ~;
+
+###############################################
+        } # End main loop - active tasks
+
+    $html .= qq~
+        </tbody>
+      </table>
+      ~;
 
     if ($sth->rows == 0) {
         $html .= qq~<p>No tasks found matching '$search_term'.</p>~;
