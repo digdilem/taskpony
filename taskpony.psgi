@@ -2652,6 +2652,8 @@ sub human_friendly_date { # human_friendly_date($db_date) - Convert a database d
 sub show_search_results { # show_search_results($search_term) - Show search results page for a given search term.
     my ($search_term) = @_;
     my $html = header(0);
+    my $active_task_hits = 0;
+    my $inactive_task_hits = 0;
 
     # First card for active tasks
     $html .= start_card("Search Results for '$search_term' (Active tasks)", $icons->{'search'}, 0);
@@ -2687,15 +2689,16 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
             <td>$status</td>
           </tr>
           ~;
-
+        $active_task_hits += 1;
         } # End main loop - active tasks
 
     $html .= qq~
         </tbody>
       </table>
+      $active_task_hits hits active tasks found for search term '$search_term'.
       ~;
 
-    if ($sth->rows == 0) {
+    if ($active_task_hits == 0) {
         $html .= qq~<p>No tasks found matching '$search_term'.</p>~;
         }
 
@@ -2736,14 +2739,16 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
           </tr>
           ~;
 
+        $inactive_task_hits += 1;
         } # End main loop - inactive tasks
 
     $html .= qq~
         </tbody>
       </table>
+      $inactive_task_hits hits inactive tasks found for search term '$search_term'.
       ~;
 
-    if ($sth->rows == 0) {
+    if ($inactive_task_hits == 0) {
         $html .= qq~<p>No tasks found matching '$search_term'.</p>~;
         }
 
