@@ -2654,7 +2654,7 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
     my $html = header(0);
 
     # First card for active tasks
-    $html .= start_card("Search Results for '$search_term' (Active)", $icons->{'search'}, 0);
+    $html .= start_card("Search Results for '$search_term' (Active tasks)", $icons->{'search'}, 1);
 
     my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) AND Status = 1 ORDER BY AddedDate DESC");
     my $like_term = '%' . $search_term . '%';
