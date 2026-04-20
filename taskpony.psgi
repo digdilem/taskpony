@@ -194,7 +194,6 @@ my $app = sub {
     # Export all tasks to CSV file and download
     if ($req->path eq "/tasks_export_all")              { return action_tasks_export_all(); }
 
-
     # !LIST ACTIONS
     # Change active list to NN and show tasks in that list
     if ($req->path =~ m{^/list/(\d+)$})                 { $page->{'list_id'} = $1;      verify_valid_list(1);   $res->redirect('/'); return $res->finalize; }
@@ -265,6 +264,9 @@ my $app = sub {
 
     # /api/dbstate check - returns simple JSON with last mtime of the database
     if ($req->path eq "/api/dbstate") {  update_db_mtime();  $res->header('Content-Type' => 'text/plain'); $res->header('Cache-Control' => 'no-cache, no-store'); $res->body($page->{'db_mtime'}); return $res->finalize; }
+
+    # /search/searchterm - Search for tasks with searchterm in title or description and show results page
+    if ($req->path =~ m{^/search/(.+)$}) { $res->body(show_search_results($1)); return $res->finalize; }
 
     # End path redirectors
     ###############################################
@@ -2645,6 +2647,38 @@ sub human_friendly_date { # human_friendly_date($db_date) - Convert a database d
     my $diff_years = int($diff_days / 365);
     return "$diff_years year" . ($diff_years == 1 ? '' : 's') . " ago";
     } # End human_friendly_date()
+
+sub show_search_results { # show_search_results($search_term) - Show search results page for a given search term.
+    my ($search_term) = @_;
+    my $html = header(0);
+    $html .= start_card("Search Results for '$search_term'", $icons->{'search'}, 0);
+
+    my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) AND DeletedDate IS NULL ORDER BY AddedDate DESC");
+    my $like_term = '%' . $search_term . '%';
+    $sth->execute($like_term, $like_term);
+
+    while (my $task = $sth->fetchrow_hashref()) {
+        my $title = html_escape($task->{'Title'});
+        my $description = html_escape($task->{'Description'} // '');
+        my $added_date = human_friendly_date($task->{'AddedDate'});
+        my $status = ($task->{'Status'} == 1) ? 'Active' : 'Completed';
+
+        $html .= qq~
+            <div class="mb-3">
+                <h5><a href="/task/$task->{id}">$title</a> <small class="text-muted">($status, added $added_date)</small></h5>
+                <p>$description</p>
+            </div>
+            ~;
+        }
+
+    if ($sth->rows == 0) {
+        $html .= qq~<p>No tasks found matching '$search_term'.</p>~;
+        }
+
+    $html .= end_card(0);
+    $html .= footer();
+    return $html;
+    } # End show_search_results()
 
 # End MISC functions
 ###############################################
