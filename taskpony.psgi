@@ -2678,7 +2678,6 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
         my $description = html_escape($task->{'Description'} // '');
         my $added_date = human_friendly_date($task->{'AddedDate'});
         my $status = ($task->{'Status'} == 1) ? 'Active' : 'Completed';
-        ###############################################
 
         $html .= qq~
           <tr>
@@ -2689,7 +2688,6 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
           </tr>
           ~;
 
-###############################################
         } # End main loop - active tasks
 
     $html .= qq~
@@ -2701,7 +2699,56 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
         $html .= qq~<p>No tasks found matching '$search_term'.</p>~;
         }
 
-    $html .= end_card(0);
+    $html .= end_card(0);   # Close active panel
+
+    # Repeat for inactive tasks
+ $html .= start_card("Search Results for '$search_term' (Inactive tasks)", $icons->{'search'}, 0);
+
+    $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) AND Status = 2 ORDER BY AddedDate DESC");
+    $like_term = '%' . $search_term . '%';
+    $sth->execute($like_term, $like_term);
+
+    $html .= qq~
+      <table id="search_tasks_inactive" class="table table-dark table-striped" style="width:100%">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>List</th>
+            <th>Added</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+        ~;
+
+    while (my $task = $sth->fetchrow_hashref()) {  # Main loop
+        my $title = html_escape($task->{'Title'});
+        my $description = html_escape($task->{'Description'} // '');
+        my $added_date = human_friendly_date($task->{'AddedDate'});
+        my $status = ($task->{'Status'} == 1) ? 'Active' : 'Completed';
+
+        $html .= qq~
+          <tr>
+            <td><a href="/task_edit/$task->{id}" class="text-decoration-none text-white">$title</a></td>
+            <td><a href="/list/$task->{ListId}" class="text-$config->{'cfg_header_colour'} text-decoration-none">~ . html_escape(single_db_value("SELECT Title FROM ListsTb WHERE id = ?", $task->{'ListId'})) . qq~</a></td>
+            <td>$added_date</td>
+            <td>$status</td>
+          </tr>
+          ~;
+
+        } # End main loop - inactive tasks
+
+    $html .= qq~
+        </tbody>
+      </table>
+      ~;
+
+    if ($sth->rows == 0) {
+        $html .= qq~<p>No tasks found matching '$search_term'.</p>~;
+        }
+
+    $html .= end_card(0);      # Close inactive panel
+
     $html .= footer();
     return $html;
     } # End show_search_results()
