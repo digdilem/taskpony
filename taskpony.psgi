@@ -606,8 +606,9 @@ sub header {
                             onclick="toggleSearchBox(this)" >
                             $icons->{'search'}
                         </button>
-                        <form method="POST" action="/search/" class="d-none ms-1 d-inline-flex align-items-center" id="search-form">
-                            <input type="text" name="q" id="search-input"
+                        <form class="d-none ms-1 d-inline-flex align-items-center" id="search-form"
+                            onsubmit="event.preventDefault(); var q=document.getElementById('search-input').value.trim(); if(q) window.location='/search/'+encodeURIComponent(q);">
+                            <input type="text" id="search-input"
                                 class="form-control form-control-sm"
                                 style="width:0;transition:width 0.3s ease;overflow:hidden;"
                                 placeholder="Search..." autocomplete="off" />
@@ -623,7 +624,6 @@ sub header {
                         var input = document.getElementById('search-input');
                         if (form.classList.contains('d-none')) {
                             form.classList.remove('d-none');
-                            // Animate width open
                             setTimeout(function(){ input.style.width = '160px'; }, 10);
                             input.focus();
                         } else {
