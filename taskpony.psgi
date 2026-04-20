@@ -2654,14 +2654,14 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
     my $html = header(0);
 
     # First card for active tasks
-    $html .= start_card("Search Results for '$search_term' (Active tasks)", $icons->{'search'}, 1);
+    $html .= start_card("Search Results for '$search_term' (Active tasks)", $icons->{'search'}, 0);
 
     my $sth = $dbh->prepare("SELECT * FROM TasksTb WHERE (Title LIKE ? OR Description LIKE ?) AND Status = 1 ORDER BY AddedDate DESC");
     my $like_term = '%' . $search_term . '%';
     $sth->execute($like_term, $like_term);
 
     $html .= qq~
-      <table id="search_tasks_active" class="display hover table-striped mb-3" style="width:90%">
+      <table id="search_tasks_active" class="table table-dark table-striped" style="width:90%">
         <thead>
           <tr>
             <th>Title</th>
