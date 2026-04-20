@@ -2682,7 +2682,7 @@ sub show_search_results { # show_search_results($search_term) - Show search resu
 
         $html .= qq~
           <tr>
-            <td><a href="/task/$task->{id}">$title</a></td><br>
+            <td><a href="/task_edit/$task->{id}" class="text-decoration-none">$title</a></td>
             <td>~ . html_escape(single_db_value("SELECT Title FROM ListsTb WHERE id = ?", $task->{'ListId'})) . qq~</td>
             <td>$added_date</td>
             <td>$status</td>
