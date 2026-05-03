@@ -1283,10 +1283,13 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                     </a>
                      ~;
 
-            if ($a->{'Priority'} == 3) {
-                $priority_icon = $smallicons->{'priority_off'};
-                } else {
-                $priority_icon = $smallicons->{'priority_on'};
+            # If priority is enabled in config, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
+            if ($config->{cfg_enable_priority} eq 'on') {
+                if ($a->{'Priority'} == 3) {
+                    $priority_icon = $smallicons->{'priority_off'};
+                    } else {
+                    $priority_icon = $smallicons->{'priority_on'};
+                    }
                 }
             } # End priority task prep
 
