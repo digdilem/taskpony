@@ -1335,7 +1335,10 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                 <!-- Checkbox / Undo button -->
                 <td style="text-align: center;">$checkbox</td>
                 <!-- Title Link -->
-                <td><div style="display: flex; justify-content: space-between; align-items: center;">$title_link<span>^</span></div>
+                <td>$title_link
+                <div class="text-end">
+                    ^
+                </div>
                 </td>
                 ~;
 
