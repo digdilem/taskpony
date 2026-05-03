@@ -44,7 +44,7 @@ our $config = {
     cfg_show_quickswitcher => 'on',             # Whether to enable quickswitch (Colour buttons at the top)
     cfg_play_sound => 'off',                    # Whether to play a sound on task completion
     cfg_show_search => 'on',                    # Whether to show the search box in the header
-    cfg_show_priority => 'on',                  # Whether to show the priority icon (Note that sorting will still occur)
+    cfg_enable_priority => 'on',                  # Whether to show the priority icon (Note that sorting will still occur)
     database_schema_version => 1,               # Default. Don't ever change this. Current version will be read from the database on startup on existing installs.
     };
 
@@ -2040,7 +2040,7 @@ sub show_settings { # show_settings() - Show a form with all the configurable se
                 $html .= config_show_option('cfg_include_datatable_buttons','Display export buttons','Display the export buttons at the end of the Tasks list - Copy, CSV, PDF, etc','check',0,0);
                 $html .= config_show_option('cfg_show_dates','Show Dates','Include the Date when a Task was added or completed in the Task List','check',0,0);
                 $html .= config_show_option('cfg_show_lists','Show Lists','Include the List name a task belongs to in the Task List','check',0,0);
-                $html .= config_show_option('cfg_show_priority','Show Priority icon','Include the Priority icon in the Task List','check',0,0);
+                $html .= config_show_option('cfg_enable_priority','Show Priority icon','Include the Priority icon in the Task List','check',0,0);
 
                 $html .= config_show_option('cfg_task_pagination_length','Number of Tasks to show on each page','How many tasks to show on each page before paginating. Range 3-1000','number',3,1000);
                 $html .= config_show_option('cfg_description_short_length','Max length of popup Task descriptions','Maximum characters to display of the popup Task description in the Task list before truncating it. Range 3-1000','number',3,1000);
@@ -3270,7 +3270,7 @@ sub receive_settings { # Receive Settings form. No direct output
             } else { # No parameter passed for key, store existing
             debug("No parameter passed for ($key), using existing [$config->{$key}]");
             # Special handling for checkboxes which will return void if not set
-           if ($key =~ 'cfg_include_datatable_|cfg_export_all_cols|cfg_show_dates|cfg_show_quickswitcher|cfg_version_check|cfg_include_datatable_search|cfg_background_image|cfg_show_lists|cfg_play_sound|cfg_show_search|cfg_show_priority') {
+           if ($key =~ 'cfg_include_datatable_|cfg_export_all_cols|cfg_show_dates|cfg_show_quickswitcher|cfg_version_check|cfg_include_datatable_search|cfg_background_image|cfg_show_lists|cfg_play_sound|cfg_show_search|cfg_enable_priority') {
                 $new_val = 'off';
                 debug("Belay that, this is a checkbox, set it to off");
                 } else {
