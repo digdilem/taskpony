@@ -1336,9 +1336,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                 <td style="text-align: center;">$checkbox</td>
                 <!-- Title Link -->
                 <td>$title_link
-                <div class="text-end">
-                    ^
-                </div>
+                <div class="text-end">^</div>
                 </td>
                 ~;
 
