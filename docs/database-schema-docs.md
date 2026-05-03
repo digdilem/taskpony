@@ -13,10 +13,17 @@ The schema is below.
         Status (1 Active, 2 Completed)
         Title
         Description
-        AddedDate = When created
-        CompletedDate = When set as done. Is reset if task unset
-        StartDate =  Tasks can be deferred
         ListId = List this task belongs to
+        AddedDate = When created
+        StartDate =  Tasks can be deferred (Not yet used)
+        CompletedDate = When set as done. Is reset if task unset
+        - Following added in Schema 2
+        IsRecurring = Boolean to denote when a task is recurring
+        RecurringIntervalDay = How may days after being set as completed should this task reactivated?
+        - Following added in Schema 3 (TP v0.6)
+        TimesCompleted = Number of times this task has been set as completed (useful for Recurring tasks)
+        - Following added in Schema 4 (TP v0.7)
+        Priority = Task Priority. 0 - 3. Higher number, higher rank. Added in schema 4 / TP 0.7
 
     Schema 2 added:
         IsRecurring = on|off  Whether a task is set to repeat

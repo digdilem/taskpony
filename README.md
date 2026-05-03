@@ -4,9 +4,9 @@
 
 # Taskpony
 
-Taskpony is a small, single‑user task manager you run yourself. It’s designed to be fast, distraction‑free and easy to host on anything from a home server or Raspberry Pi to a small VPS.
+Taskpony is a task manager you run yourself. It’s designed to be fast, distraction‑free and easy to host on anything from a home server or Raspberry Pi to a small VPS.
 
-- Self‑contained: no external services, trackers or internet access required.
+- Self‑contained: no external services, trackers or internet access required to run.
 - Works everywhere: responsive web UI that feels at home on desktop, tablet and mobile.
 - Durable: all data lives in a single SQLite file that’s easy to back up and move.
 

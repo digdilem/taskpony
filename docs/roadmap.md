@@ -16,7 +16,6 @@ Some ideas for the future that may, or may not, be added.
   - Add ability to switch between dark/light modes, or themes. Possibly using bootswatch.com, but would require a lot of work.
   - Some alternative font choices
   - Frivolity: Some sort of extra banner to celebrate every 100 tasks completed?
-  - Optional sounds.
   - Top right task icons - perhaps make then flyout on hover to streamline visuals?
   - Possible "sleep" button for tasks, which hides them for 24 hours without disturbing their recurring values
 

@@ -52,7 +52,7 @@ our $config = {
 our $global = {
     app_title => 'Taskpony',                    # Name of app
     app_version => '0.7',                       # Version of app
-    database_schema_version => 3,               # Target database schema version. If config value is below this, then auto upgrade will be attempted.
+    database_schema_version => 4,               # Target database schema version. If config value is below this, then auto upgrade will be attempted.
     github_version_url => 'https://api.github.com/repos/digdilem/taskpony/releases/latest',     # Used to get latest version for upgrade notification
     app_releases_page => 'https://github.com/digdilem/taskpony',                                # Where new versions are
     new_version_available => 0,                 # Set to 1 if a new version is available on github
@@ -453,7 +453,7 @@ sub check_database_upgrade  {
 
         ###############################################
         # Upgrade schema from 2 to 3 (Taskpony v.0.6)
-        if ($current_db_version < $global->{'database_schema_version'}) { # Upgrade from schema 2 to schema 3  (Taskpony v0.6)
+        if ($current_db_version < $global->{'database_schema_version'}) {
             print STDERR "Upgrading database schema from version 2 to version 3.\n";
 
             # List of queries required to upgrade from v.2 to v.3
@@ -477,7 +477,33 @@ sub check_database_upgrade  {
                 }
             } # End db v.2 to v.3 upgrade
 
-        # !! Add future db v.3 to v.4 upgrade steps here !!
+        ###############################################
+        # Upgrade schema from 3 to 4 (Taskpony v.0.7)
+        if ($current_db_version < $global->{'database_schema_version'}) {
+            print STDERR "Upgrading database schema from version 3 to version 4.\n";
+
+            # List of queries required to upgrade from v.3 to v.4
+            my @db_upgrade_steps_3_to_4 = (
+                "ALTER TABLE `TasksTb` ADD COLUMN `Priority` INTEGER DEFAULT 0;", # Add column to indicate task priority
+                "UPDATE ConfigTb SET `value` = '4' WHERE `key` = 'database_schema_version';",       # Update version number in ConfigTb
+                );
+
+            foreach my $upgrade_query (@db_upgrade_steps_3_to_4) {
+                print STDERR "Applying DB upgrade step: $upgrade_query\n";
+                eval { $dbh->do($upgrade_query); 1 } or print STDERR "WARN: Failed to apply DB upgrade step: $upgrade_query : " . $dbh->errstr;
+                }
+
+            # Re-fetch current DB version after upgrade steps to ensure it's updated
+            $current_db_version = single_db_value("SELECT `value` FROM ConfigTb WHERE `key` = 'database_schema_version' LIMIT 1") || 1;
+
+            if ($current_db_version != 4) {
+                print STDERR "WARN: Database schema upgrade to version 4 did not complete successfully. Current version is still $current_db_version.\n";
+                } else {
+                print STDERR "INFO: Database schema successfully upgraded to version 4  .\n";
+                }
+            }
+
+        # !! Add future db  upgrade steps here !!
 
         } else {
         print STDERR "Database schema version is up to date at version $current_db_version. Required version is $global->{'database_schema_version'}. We're good.\n";
@@ -1092,7 +1118,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
     # Build SQL query
     my $sql = "
-        SELECT t.id, t.Title, t.Description, t.AddedDate, t.CompletedDate, t.ListId, t.Status, t.IsRecurring, t.RecurringIntervalDay,
+        SELECT t.id, t.Title, t.Description, t.AddedDate, t.CompletedDate, t.ListId, t.Status, t.IsRecurring, t.RecurringIntervalDay, t.Priority,
                p.Title AS ListTitle, p.DeletedDate AS ListDeletedDate
         FROM TasksTb t
         LEFT JOIN ListsTb p ON t.ListId = p.id
@@ -1127,12 +1153,13 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
     # Append ordering and finish query.
     # If showing recurring, sort by interval and title. If showing orphaned or normal views, sort by date
+    # Priority tasks (priority 3) appear at the top, then sorted by the original method within each priority group
     if ($show_recurring == 1) {
-        $sql .= " ORDER BY t.RecurringIntervalDay ASC, t.Title ASC ";
+        $sql .= " ORDER BY t.Priority DESC, t.RecurringIntervalDay ASC, t.Title ASC ";
         } elsif ($status == 2) {
-        $sql .= " ORDER BY t.CompletedDate DESC ";
+        $sql .= " ORDER BY t.Priority DESC, t.CompletedDate DESC ";
         } else {
-        $sql .= " ORDER BY t.AddedDate DESC ";
+        $sql .= " ORDER BY t.Priority DESC, t.AddedDate DESC ";
         }
 
     my $sth = $dbh->prepare($sql);
@@ -1946,7 +1973,7 @@ sub show_lists { # show_lists() - Show all lists with stats on how many active a
 
 
 sub show_settings { # show_settings() - Show a form with all the configurable settings and allow them to be updated
-    my $html .= header();
+    my $html = header();
 
     # Settings Tabs navigation (copy look & feel from show_lists)
     $html .= qq~
