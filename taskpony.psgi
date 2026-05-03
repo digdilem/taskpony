@@ -192,8 +192,9 @@ my $app = sub {
     # Action /task_edit/nn - Show edit form for task nn, or if POST, update task nn and redirect to home page. Function returns full html
     if ($req->path =~ m{^/task_edit/(\d+)$})            { $res->body(action_task_edit($1));   return $res->finalize; }
     # Action /task_add - Show add task form (No number)
-    #if ($req->path eq "/task_add")                      { $res->body(action_task_add());       return $res->finalize; }
     if ($req->path =~ m{^/task_add/(\d+)$})            { $res->body(action_task_add($1));   return $res->finalize; }
+    # Action /toggle_task_priority/nn - Toggle priority of task nn and redirect back to where we were
+    if ($req->path =~ m{^/toggle_task_priority/(\d+)$}) { action_toggle_task_priority($1); $res->redirect('/'); return $res->finalize; }
     # Export all tasks to CSV file and download
     if ($req->path eq "/tasks_export_all")              { return action_tasks_export_all(); }
 
@@ -2855,6 +2856,18 @@ sub action_task_activate { # Set task nn as active (Status 1) in TasksTb
         print STDERR "WARN: Invalid task ID ($task_id) passed to action_task_activate\n";
         }
     } # End action_task_activate
+
+sub action_toggle_task_priority { # Toggle task nn priority between 0 and 1 in TasksTb
+    my ($task_id) = @_;
+    if ($task_id && $task_id =~ /^\d+$/) {
+        print STDERR "ACTION: Toggling priority for task $task_id\n";
+        my $sth = $dbh->prepare('UPDATE TasksTb SET Priority = CASE WHEN Priority = 1 THEN 0 ELSE 1 END WHERE id = ?');
+        eval { $sth->execute($task_id); 1 } or print STDERR "WARN: Update TasksTb.id=$task_id failed: $@";
+        add_alert("Task #$task_id priority toggled.");
+        } else {
+        print STDERR "WARN: Invalid task ID ($task_id) passed to action_toggle_task_priority\n";
+        }
+    } # End action_toggle_task_priority
 
 sub action_task_edit { # Show the edit form for task nn. Function returns full html
     my ($task_id, $res) = @_;
