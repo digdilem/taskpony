@@ -2857,11 +2857,11 @@ sub action_task_activate { # Set task nn as active (Status 1) in TasksTb
         }
     } # End action_task_activate
 
-sub action_toggle_task_priority { # Toggle task nn priority between 0 and 1 in TasksTb
+sub action_toggle_task_priority { # Toggle task nn priority between 0 and 3 in TasksTb
     my ($task_id) = @_;
     if ($task_id && $task_id =~ /^\d+$/) {
         print STDERR "ACTION: Toggling priority for task $task_id\n";
-        my $sth = $dbh->prepare('UPDATE TasksTb SET Priority = CASE WHEN Priority = 1 THEN 0 ELSE 1 END WHERE id = ?');
+        my $sth = $dbh->prepare('UPDATE TasksTb SET Priority = CASE WHEN Priority = 3 THEN 0 ELSE 3 END WHERE id = ?');
         eval { $sth->execute($task_id); 1 } or print STDERR "WARN: Update TasksTb.id=$task_id failed: $@";
         add_alert("Task #$task_id priority toggled.");
         } else {
