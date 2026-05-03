@@ -1285,8 +1285,8 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                      ~;
 
             # If priority is enabled in Settings, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
-            print "DEBUG: cfg_enable_priority: $config->{cfg_enable_priority}\n";
-            print "DEBUG: Task ID: $a->{'id'}, Priority: $a->{'Priority'}\n";
+            print STDERR "DEBUG: cfg_enable_priority: $config->{cfg_enable_priority}\n";
+            print STDERR "DEBUG: Task ID: $a->{'id'}, Priority: $a->{'Priority'}\n";
 
             if ($config->{cfg_enable_priority} eq 'on') {
                 $priority_link = qq~
