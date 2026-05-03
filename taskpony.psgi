@@ -1283,7 +1283,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                     </a>
                      ~;
 
-            # If priority is enabled in config, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
+            # If priority is enabled in Settings, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
             if ($config->{cfg_enable_priority} eq 'on') {
                 if ($a->{'Priority'} == 3) {
                     $priority_icon = $smallicons->{'priority_off'};
@@ -3263,7 +3263,7 @@ sub receive_settings { # Receive Settings form. No direct output
             } else { # No parameter passed for key, store existing
             debug("No parameter passed for ($key), using existing [$config->{$key}]");
             # Special handling for checkboxes which will return void if not set
-           if ($key =~ 'cfg_include_datatable_|cfg_export_all_cols|cfg_show_dates|cfg_show_quickswitcher|cfg_version_check|cfg_include_datatable_search|cfg_background_image|cfg_show_lists|cfg_play_sound|cfg_show_search') {
+           if ($key =~ 'cfg_include_datatable_|cfg_export_all_cols|cfg_show_dates|cfg_show_quickswitcher|cfg_version_check|cfg_include_datatable_search|cfg_background_image|cfg_show_lists|cfg_play_sound|cfg_show_search|cfg_show_priority') {
                 $new_val = 'off';
                 debug("Belay that, this is a checkbox, set it to off");
                 } else {
