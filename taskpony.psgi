@@ -1121,8 +1121,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
     # Build SQL query
     my $sql = "
-        SELECT t.id, t.Title, t.Description, t.AddedDate, t.CompletedDate, t.ListId, t.Status, t.IsRecurring, t.RecurringIntervalDay, t.Priority,
-               p.Title AS ListTitle, p.DeletedDate AS ListDeletedDate
+        SELECT t.id, t.Title, t.Description, t.AddedDate, t.CompletedDate, t.ListId, t.Status, t.IsRecurring, t.RecurringIntervalDay, t.Priority AS Priority, p.Title AS ListTitle, p.DeletedDate AS ListDeletedDate
         FROM TasksTb t
         LEFT JOIN ListsTb p ON t.ListId = p.id
         WHERE 1=1
@@ -1155,6 +1154,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
         }
 
     # Append ordering and finish query.
+
     # If showing recurring, sort by interval and title. If showing orphaned or normal views, sort by date
     # Priority tasks (priority 3) appear at the top, then sorted by the original method within each priority group
     if ($show_recurring == 1) {
@@ -1228,7 +1228,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
         my $checkbox = '';
         my $title_link;
-        my $priority_icon;  # Changes to outline or filled in
+        my $priority_link;  # Shows a priority link depending on current status for this task
         my $description = html_escape_with_breaks(substr($a->{'Description'},0,$config->{'cfg_description_short_length'}));
         my $title = html_escape($a->{'Title'});
         my $list_title = substr(html_escape($a->{'ListTitle'} // 'Unknown'),0,$config->{cfg_list_short_length});
@@ -1285,11 +1285,20 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
             # If priority is enabled in Settings, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
             if ($config->{cfg_enable_priority} eq 'on') {
+                $priority_link = qq~
+                    <span class="float-end">
+                        <a href="/toggle_task_priority/$a->{'id'}"  class="text-white text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Priority">
+                        ~;
+
                 if ($a->{'Priority'} == 3) {
-                    $priority_icon = $smallicons->{'priority_off'};
+                    $priority_link .= $smallicons->{'priority_off'};
                     } else {
-                    $priority_icon = $smallicons->{'priority_on'};
+                    $priority_link .= $smallicons->{'priority_on'};
                     }
+                $priority_link .= qq~
+                        </a>
+                    </span>
+                    ~;
                 }
             } # End priority task prep
 
@@ -1348,13 +1357,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                 <!-- Checkbox / Undo button -->
                 <td style="text-align: center;">$checkbox</td>
                 <!-- Title Link -->
-                <td>$title_link
-                    <span class="float-end">
-                        <a href="/toggle_task_priority/$a->{'id'}"  class="text-white text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Priority">
-                            $priority_icon
-                        </a>
-                    </span>
-                </td>
+                <td>$title_link $priority_link</td>
                 ~;
 
         ###############################################
