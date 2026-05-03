@@ -1228,7 +1228,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
         my $checkbox = '';
         my $title_link;
-        my $priority_link;  # Shows a priority link depending on current status for this task
+        my $priority_link = '';  # Shows a priority link depending on current status for this task
         my $description = html_escape_with_breaks(substr($a->{'Description'},0,$config->{'cfg_description_short_length'}));
         my $title = html_escape($a->{'Title'});
         my $list_title = substr(html_escape($a->{'ListTitle'} // 'Unknown'),0,$config->{cfg_list_short_length});
