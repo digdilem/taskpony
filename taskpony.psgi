@@ -1315,7 +1315,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
             # If snooze buttons are enabled in settings, show that icon here
             if ($config->{'cfg_show_snooze_icon'} eq 'on') {
                 $end_icons .= qq~
-                    <a href="/snooze_task/$a->{'id'}"  class="text-$config->{cfg_header_colour} text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Snooze Task">
+                    <a href="/task_snooze/$a->{'id'}"  class="text-$config->{cfg_header_colour} text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Snooze Task">
                         $smallicons->{'snooze_icon'}
                     </a>
                     ~;
