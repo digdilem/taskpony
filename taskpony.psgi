@@ -1228,6 +1228,9 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
     ###############################################
     # Loop through each task and output a row for each. Add data-order so that Datatables can sort by actual date value instead of human friendly string
     while (my $a = $sth->fetchrow_hashref()) {
+        # Check to see if the task is snoozed and if so, don't display it
+        next if ( ($config->{'cfg_show_snooze_icon'} eq 'on') && (grep { $_ eq $a->{'id'} } @snoozing_taskids) );
+
         my $friendly_date = qq~
             <td data-order="$a->{'AddedDate'}">
                 <a href="#" class="text-reset text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Added at: $a->{'AddedDate'}">
@@ -1503,10 +1506,11 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
             ~;
 
             if ($config->{'cfg_show_snooze_icon'} eq 'on') { # Show wake button if snooze is enabled
+                my $num_snoozed_tasks = scalar @snoozing_taskids;
                 $html .= qq~
-                <a href="/task_wake_all/" class="text-$config->{'cfg_header_colour'} text-decoration-none"
+                <a href="/task_wake_all" class="text-$config->{'cfg_header_colour'} text-decoration-none"
                 data-bs-toggle="tooltip" data-bs-placement="auto"
-                title="Wake all tasks">
+                title="Wake all $num_snoozed_tasks snoozing tasks">
                     $smallicons->{'wake_icon'}
                 </a>
                 ~;
