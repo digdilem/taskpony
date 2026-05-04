@@ -2237,8 +2237,8 @@ sub show_maintasks { # show_maintasks() - Show the main list of tasks, either ac
         } else { # No listid supplied, assume it's new. Prime some values
         $list->{'Title'} = '';
         $list->{'Description'} = '';
-        $list->{'id'} = 0;
         $list->{'Colour'} = '';
+        $list->{'id'} = 0;
         }
 
     my $html = header(0);
@@ -3346,7 +3346,9 @@ sub receive_form_list { # Receive New/edited list form
         my $colour = sanitize($req->param('Colour') // '');
         my $clear_colours = $req->param('clear_colours') // '';
         if ($clear_colours eq 'on') {  # Remove override
-            $colour = '';
+            $colour = undef;
+            } elsif ($colour eq '') {  # If no colour was selected, store as NULL
+            $colour = undef;
             }
 
         if (length $title && $page->{'list_id'} > 1) {
@@ -3362,6 +3364,9 @@ sub receive_form_list { # Receive New/edited list form
         my $title = sanitize($req->param('Title') // '');
         my $desc = sanitize($req->param('Description') // '');
         my $colour = sanitize($req->param('Colour') // '');
+        if ($colour eq '') {  # If no colour was selected, store as NULL
+            $colour = undef;
+            }
         if (length $title) {
             my $sth = $dbh->prepare( 'INSERT INTO ListsTb (Title, Description, Colour) VALUES (?, ?, ?)' );
             eval { $sth->execute($title, $desc, $colour); 1 } or print STDERR "Insert failed: $@";
