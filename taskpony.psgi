@@ -1309,7 +1309,6 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
                     $end_icons .= qq~
                         </a>
-                    </span>
                     ~;
                 } # End priority task prep
 
@@ -1488,7 +1487,13 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
             <a href="/task_add/$page->{'list_id'}" class="text-$config->{'cfg_header_colour'} text-decoration-none"
             data-bs-toggle="tooltip" data-bs-placement="auto"
             title="Add a new task">
-                $smallicons->{'plus'}
+                $smallicons->{'wake_icon'}
+            </a>
+
+            <a href="/task_wake_all/" class="text-$config->{'cfg_header_colour'} text-decoration-none"
+            data-bs-toggle="tooltip" data-bs-placement="auto"
+            title="Wake all tasks">
+                $smallicons->{'wake_icon'}
             </a>
             ~;
             }
