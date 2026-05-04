@@ -6,7 +6,6 @@ Some ideas for the future that may, or may not, be added.
 
   - Configurable and automated deletion of tasks more than NN days since completion, or delete more than NN recent tasks.
     (Beware repeatable tasks, will need check so that period can't be less than those and vice versa or a repeating task could get deleted before it has a chance to re-activate.)
-  - A priority system. Poss traffic-light 3 dots on each task in list for one-touch change. Low, medium, high? Sorted accordingly?
   - Alternate sorting option, rather than just newest-first.
   - Add colour to tasks. (Possibly based on priority, possibly a per-task setting. Beware making things too messy - we don't want fruit salad)
   - Instead of colours, maybe just a "Star task" option that highlights important tasks. Possibly an additional optional column with quick actions?
@@ -18,6 +17,7 @@ Some ideas for the future that may, or may not, be added.
   - Frivolity: Some sort of extra banner to celebrate every 100 tasks completed?
   - Top right task icons - perhaps make then flyout on hover to streamline visuals?
   - Possible "sleep" button for tasks, which hides them for 24 hours without disturbing their recurring values
+  - An API that allows submission and management of tasks and lists. (Although this could be done now with curl commands)
 
 - Unlikely (Considered and discarded)
   - Smooshing /Lists, /Settings and /Stats into one multi-tabbed card. This may simplify the header slightly but would change user flow quite a lot.
@@ -27,3 +27,4 @@ Some ideas for the future that may, or may not, be added.
   - Plugins = It's just a Tasks manager, right? If features are needed, they can be baked in.
   - Statistical graphs = This would mean bundling in a graphing library. For something that many users may not use, it's hard to think of this as anything other than bloat.
   - A documentation website = the README should be sufficient for what is intended to be a largely self-explanatory tool? But need more users to determine if that's correct.
+

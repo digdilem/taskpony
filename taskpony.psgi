@@ -2238,6 +2238,7 @@ sub show_maintasks { # show_maintasks() - Show the main list of tasks, either ac
         $list->{'Title'} = '';
         $list->{'Description'} = '';
         $list->{'id'} = 0;
+        $list->{'Colour'} = '';
         }
 
     my $html = header(0);
