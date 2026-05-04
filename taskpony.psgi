@@ -3364,7 +3364,7 @@ sub receive_form_list { # Receive New/edited list form
         my $title = sanitize($req->param('Title') // '');
         my $desc = sanitize($req->param('Description') // '');
         my $colour = sanitize($req->param('Colour') // '');
-        if ($colour eq '') {  # If no colour was selected, store as NULL
+        if ($colour eq '' || $colour eq '#000000') {  # If no colour was selected or default black (untouched colour picker), store as NULL
             $colour = undef;
             }
         if (length $title) {
