@@ -1322,7 +1322,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                 }
 
             # Close end icons span
-            $end_icons .= '</span>\n';
+            $end_icons .= "</span>\n";
             ###############################################
             } # End active tasks
 
@@ -1489,7 +1489,10 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
             title="Add a new task">
                 $smallicons->{'wake_icon'}
             </a>
+            ~;
 
+        if ($config->{'cfg_show_snooze_icon'} eq 'on') { # Show wake button if snooze is enabled
+            $html .= qq~
             <a href="/task_wake_all/" class="text-$config->{'cfg_header_colour'} text-decoration-none"
             data-bs-toggle="tooltip" data-bs-placement="auto"
             title="Wake all tasks">
