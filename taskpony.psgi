@@ -198,7 +198,17 @@ my $app = sub {
     # Action /task_add - Show add task form (No number)
     if ($req->path =~ m{^/task_add/(\d+)$})            { $res->body(action_task_add($1));   return $res->finalize; }
     # Action /task_snooze - Snooze a recurring task for 1 day.
-    if ($req->path =~ m{^/task_snooze/(\d+)$})         { if ($1 =~ /^\d+$/) { push(@snoozing_taskids, $1); add_alert("Task #$1 snoozed for now");  $res->redirect('/'); return $res->finalize; } else { add_alert("Invalid task ID for snooze: $1"); $res->redirect('/'); return $res->finalize; } }
+    if ($req->path =~ m{^/task_snooze/(\d+)$})         {
+        if ($1 =~ /^\d+$/) {
+            print STDERR "Snoozing task with id $1\n";
+            push(@snoozing_taskids, $1);
+            add_alert("Task #$1 snoozed for now");
+            } else {
+            add_alert("Invalid task ID for snooze: $1");
+            }
+        $res->redirect('/');
+        return $res->finalize;
+        }
     # Action /task_wake_all - Unsnooze all snoozed tasks by clearing the @snoozing_taskids array and redirecting to home page
     if ($req->path eq "/task_wake_all")              { @snoozing_taskids = (); $res->redirect('/'); return $res->finalize; }
     # Action /toggle_task_priority/nn - Toggle priority of task nn and redirect back to where we were
