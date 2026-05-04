@@ -1325,6 +1325,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
             # Close end icons span
             $end_icons .= '</span>\n';
             ###############################################
+            } # End active tasks
 
         # Completed tasks. Show undo button to mark uncompleted
         if ($status == 2) { # Completed tasks
