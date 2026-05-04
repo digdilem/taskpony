@@ -199,12 +199,13 @@ my $app = sub {
     if ($req->path =~ m{^/task_add/(\d+)$})            { $res->body(action_task_add($1));   return $res->finalize; }
     # Action /task_snooze - Snooze a recurring task for 1 day.
     if ($req->path =~ m{^/task_snooze/(\d+)$})         {
-        if ($1 =~ /^\d+$/) {
-            print STDERR "Snoozing task with id $1\n";
-            push(@snoozing_taskids, $1);
-            add_alert("Task #$1 snoozed for now");
+        my $snooze_id = $1;
+        if ($snooze_id =~ /^\d+$/) {
+            print STDERR "Snoozing task with id $snooze_id\n";
+            push(@snoozing_taskids, $snooze_id);
+            add_alert("Task #$snooze_id snoozed for now");
             } else {
-            add_alert("Invalid task ID for snooze: $1");
+            add_alert("Invalid task ID for snooze: $snooze_id");
             }
         $res->redirect('/');
         return $res->finalize;
