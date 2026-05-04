@@ -25,6 +25,7 @@ my $taskpony_path = $Dir;
 #my $global->{'bg_path'} = "$Dir/static/background.jpg";   # Path to the background picture, if used. This should be writeable by the taskpony process to allow uploads and must be in ./static for serving.
 
 my $dbh;                            # Global database handle
+my @snoozing_taskids;               # Global array to hold task ids of tasks that have been snoozed today
 
 our $config = {
     # Default user editable configuration values. Don't change them here, use /settings page.
@@ -44,7 +45,8 @@ our $config = {
     cfg_show_quickswitcher => 'on',             # Whether to enable quickswitch (Colour buttons at the top)
     cfg_play_sound => 'off',                    # Whether to play a sound on task completion
     cfg_show_search => 'on',                    # Whether to show the search box in the header
-    cfg_enable_priority => 'on',                  # Whether to show the priority icon (Note that sorting will still occur)
+    cfg_enable_priority => 'on',                # Whether to show the priority icon (Note that sorting will still occur)
+    cfg_show_snooze_icon => 'on',               # Whether to show the snooze icon for tasks
     database_schema_version => 1,               # Default. Don't ever change this. Current version will be read from the database on startup on existing installs.
     };
 
@@ -130,15 +132,10 @@ my $smallicons = { # Similar idea as above, but these are coloured in the curren
     listnumbers => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11 6h9" /><path d="M11 12h9" /><path d="M12 18h8" /><path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4" /><path d="M6 10v-6l-2 2" />'),
     plus => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 5l0 14" /><path d="M5 12l14 0" />'),
     link_slash => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M17 22v-2" /><path d="M9 15l6 -6" /><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /><path d="M20 17h2" /><path d="M2 7h2" /><path d="M7 2v2" />'),
-
-    priority_on => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none" />	<path d="M7 11l5 -5l5 5" />	<path d="M7 17l5 -5l5 5" /> </svg>'),
-
-# Debug test
-    priority_off => build_inline_icon(16,'	<path stroke="none" d="M0 0h24v24H0z" fill="none" />
-	<path d="M12 5l0 14" />
-	<path d="M16 15l-4 4" />
-	<path d="M8 15l4 4" />
-</svg>'),
+    priority_on => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 11l5 -5l5 5" />	<path d="M7 17l5 -5l5 5" /> </svg>'),
+    priority_off => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M16 15l-4 4" /><path d="M8 15l4 4" /></svg>'),
+    snooze_icon => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 13a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M12 10l0 3l2 0" /><path d="M7 4l-2.75 2" /><path d="M17 4l2.75 2" /></svg>'),
+    wake_icon => build_inline_icon(16,'<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /><path d="M21 6.727a11.05 11.05 0 0 0 -2.794 -3.727" /><path d="M3 6.727a11.05 11.05 0 0 1 2.792 -3.727" /></svg>'),
     };
 
 # Preflight checks
@@ -200,6 +197,10 @@ my $app = sub {
     if ($req->path =~ m{^/task_edit/(\d+)$})            { $res->body(action_task_edit($1));   return $res->finalize; }
     # Action /task_add - Show add task form (No number)
     if ($req->path =~ m{^/task_add/(\d+)$})            { $res->body(action_task_add($1));   return $res->finalize; }
+    # Action /task_snooze - Snooze a recurring task for 1 day.
+    if ($req->path =~ m{^/task_snooze/(\d+)$})         { if ($1 =~ /^\d+$/) { push(@snoozing_taskids, $1); add_alert("Task #$1 snoozed for now");  $res->redirect('/'); return $res->finalize; } else { add_alert("Invalid task ID for snooze: $1"); $res->redirect('/'); return $res->finalize; } }
+    # Action /task_wake_all - Unsnooze all snoozed tasks by clearing the @snoozing_taskids array and redirecting to home page
+    if ($req->path eq "/task_wake_all")              { @snoozing_taskids = (); $res->redirect('/'); return $res->finalize; }
     # Action /toggle_task_priority/nn - Toggle priority of task nn and redirect back to where we were
     if ($req->path =~ m{^/toggle_task_priority/(\d+)$}) { action_toggle_task_priority($1); $res->redirect('/'); return $res->finalize; }
     # Export all tasks to CSV file and download
@@ -1236,7 +1237,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
         my $checkbox = '';
         my $title_link;
-        my $priority_link = '';  # Shows a priority link depending on current status for this task
+        my $end_icons = '<span class="float-end">';  # Shows a box for end-line icons, if each is enabled in config
         my $description = html_escape_with_breaks(substr($a->{'Description'},0,$config->{'cfg_description_short_length'}));
         my $title = html_escape($a->{'Title'});
         my $list_title = substr(html_escape($a->{'ListTitle'} // 'Unknown'),0,$config->{cfg_list_short_length});
@@ -1291,28 +1292,39 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                     </a>
                      ~;
 
-            # If priority is enabled in Settings, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
-            print STDERR "DEBUG: cfg_enable_priority: $config->{cfg_enable_priority}\n";
-            print STDERR "DEBUG: Task ID: $a->{'id'}, Priority: $a->{'Priority'}\n";
+            ###############################################
+            # Populate $end_icons
 
+            # If priority is enabled in Settings, show the priority icon, which is a toggle link that calls /toggle_task_priority/<id>
             if ($config->{cfg_enable_priority} eq 'on') {
-                $priority_link = qq~
-                    <span class="float-end">
-                        <a href="/toggle_task_priority/$a->{'id'}"  class="text-$config->{cfg_header_colour} text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Priority">
-                        ~;
+                $end_icons .= qq~
+                    <a href="/toggle_task_priority/$a->{'id'}"  class="text-$config->{cfg_header_colour} text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Priority">
+                    ~;
 
                 if ($a->{'Priority'} == 3) {
-                    $priority_link .= $smallicons->{'priority_off'};
+                    $end_icons .= $smallicons->{'priority_off'};
                     } else {
-                    $priority_link .= $smallicons->{'priority_on'};
+                    $end_icons .= $smallicons->{'priority_on'};
                     }
 
-                $priority_link .= qq~
+                    $end_icons .= qq~
                         </a>
                     </span>
                     ~;
+                } # End priority task prep
+
+            # If snooze buttons are enabled in settings, show that icon here
+            if ($config->{'cfg_show_snooze_icon'} eq 'on') {
+                $end_icons .= qq~
+                    <a href="/snooze_task/$a->{'id'}"  class="text-$config->{cfg_header_colour} text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="auto" title="Snooze Task">
+                        $smallicons->{'snooze_icon'}
+                    </a>
+                    ~;
                 }
-            } # End priority task prep
+
+            # Close end icons span
+            $end_icons .= '</span>\n';
+            ###############################################
 
         # Completed tasks. Show undo button to mark uncompleted
         if ($status == 2) { # Completed tasks
@@ -1369,7 +1381,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                 <!-- Checkbox / Undo button -->
                 <td style="text-align: center;">$checkbox</td>
                 <!-- Title Link -->
-                <td>$title_link $priority_link</td>
+                <td>$title_link $end_icons</td>
                 ~;
 
         ###############################################
@@ -2049,6 +2061,7 @@ sub show_settings { # show_settings() - Show a form with all the configurable se
                 $html .= config_show_option('cfg_show_dates','Show Dates','Include the Date when a Task was added or completed in the Task List','check',0,0);
                 $html .= config_show_option('cfg_show_lists','Show Lists','Include the List name a task belongs to in the Task List','check',0,0);
                 $html .= config_show_option('cfg_enable_priority','Show Priority icon','Include the Priority icon in the Task List','check',0,0);
+                $html .= config_show_option('cfg_show_snooze_icon','Show Snooze icon','Include the Snooze icon in the Task List','check',0,0);
 
                 $html .= config_show_option('cfg_task_pagination_length','Number of Tasks to show on each page','How many tasks to show on each page before paginating. Range 3-1000','number',3,1000);
                 $html .= config_show_option('cfg_description_short_length','Max length of popup Task descriptions','Maximum characters to display of the popup Task description in the Task list before truncating it. Range 3-1000','number',3,1000);
@@ -2563,6 +2576,12 @@ sub run_daily_tasks {  # Run any daily tasks we need to. Return if already run t
     if ($tasks_ran_today == 1) { return; }  # Already ran today, return
 
     print STDERR "Running daily tasks...\n";
+
+    # Clear snooze list.
+    if ($config->{'cfg_show_quickswitcher'} eq 'on') {
+        print STDERR "Clearing snooze list.\n";
+        @snoozing_taskids = ();
+        }
 
     # Run daily tasks here, such as backing up the database, sending email summaries, etc.
     backup_database();  # Backup the database by one iteration
@@ -3291,7 +3310,8 @@ sub receive_settings { # Receive Settings form. No direct output
             } else { # No parameter passed for key, store existing
             debug("No parameter passed for ($key), using existing [$config->{$key}]");
             # Special handling for checkboxes which will return void if not set
-           if ($key =~ 'cfg_include_datatable_|cfg_export_all_cols|cfg_show_dates|cfg_show_quickswitcher|cfg_version_check|cfg_include_datatable_search|cfg_background_image|cfg_show_lists|cfg_play_sound|cfg_show_search|cfg_enable_priority') {
+           if ($key =~ 'cfg_include_datatable_|cfg_export_all_cols|cfg_show_dates|cfg_show_quickswitcher|cfg_version_check|cfg_include_datatable_search|cfg_background_image|cfg_show_lists|cfg_play_sound|cfg_show_search|cfg_enable_priority|cfg_show_snooze_icon')
+                {
                 $new_val = 'off';
                 debug("Belay that, this is a checkbox, set it to off");
                 } else {
