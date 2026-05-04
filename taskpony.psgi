@@ -3044,8 +3044,9 @@ sub action_task_edit { # Show the edit form for task nn. Function returns full h
                             <p class="text-secondary">
                                 <strong>Task ID:</strong> $task->{'id'}<br>
                                 <strong>Status:</strong> $task_status<br>
-                                <string>SnoozingList:</strong> This task is ~;
+                                <string>SnoozingList:</strong> This task is
                                 ~;
+
                             if (grep { $_ != $task->{'id'} } @snoozing_taskids) { $html .= " not "; }
 
                             $html .= qq~
