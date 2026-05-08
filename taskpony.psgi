@@ -1285,7 +1285,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
             }
         if ($status == 1) {
             $checkbox = qq~
-                <a href="/task_complete/$a->{'id'}" class="btn btn-sm btn-outline-$config->{cfg_header_colour} m-0" title="Mark Task as Completed" $insert_soundstring>✓</a>
+                <a href="/task_complete/$a->{'id'}" class="btn btn-outline-$config->{cfg_header_colour} m-0 w-100 h-100 d-flex align-items-center justify-content-center" title="Mark Task as Completed" $insert_soundstring>✓</a>
                 ~;
 
             $title_link .= qq~
@@ -3044,7 +3044,7 @@ sub action_task_edit { # Show the edit form for task nn. Function returns full h
                             <p class="text-secondary">
                                 <strong>Task ID:</strong> $task->{'id'}<br>
                                 <strong>Status:</strong> $task_status<br>
-                                <string>Snoozing:</strong> This task is
+                                <strong>Snoozing:</strong> This task is
                                 ~;
 
                             if (! grep { $_ == $task->{'id'} } @snoozing_taskids) { $html .= " not "; }

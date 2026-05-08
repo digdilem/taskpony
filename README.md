@@ -340,6 +340,10 @@ Follow the [install guides](#installation) above, and you should be able to acce
 - `PDF` = Generates a PDF of the tasks and downloads it.
 - `Print` = Creates a clean, printable page and triggers the Print dialog, allowing you to make the tasklist physical. (Such as printing out a shopping list)
 
+- If `Show Priority icon` is enabled in Settings, then a small chevron appears next to the task. This makes the task "Important" and all such tasks will now appear at the top of the tasks list.
+
+- If `Show Snooze icon` is enabled in Settings, an alarm icon appears on the tasks list for each task. Selecting this will "Snooze" it until the next day (or until Taskpony is restarted) and remove it from the list. You can also wake up all Snoozing tasks by clicking the Bell icon in the tasks lists gutter.
+
 - To change the view from active to completed tasks, use the curled arrow button above the list. Completed Tasks can be reverted to Active with the curled undo arrow next to them in the list.
 
 ### Repeating Tasks

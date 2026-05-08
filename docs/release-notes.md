@@ -8,6 +8,7 @@
 - Changed sort of Archived-Lists from DeletedDate to Title
 - Priority system. A configurable button now exists in Settings, "Show Priority icon". If enabled, each task will show an arrow to the right. Select it, and the task will be sorted before other tasks. Select it again to de-prioritise the task. This two-stage system is fairly intuitive and allows one to "bump up" tasks that need to be done first.
 - Database automatically upgrades to Schema 4 to allow for the above priority addition.
+- Tasks can snooze! If "Show Snooze icon" is enabled in Settings, then a new icon appears on the task list, allowing you to "Snooze" a task. This simply hides the task until the next day (or if Taskpony is restarted), for easy prevarication. If you change your mind, click on the alarm symbol in the gutter of the task bar that also appears with this config option, which will wake up all snoozing tasks.
 
 # 0.6
 
