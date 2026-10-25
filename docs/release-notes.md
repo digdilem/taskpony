@@ -2,6 +2,9 @@
 
 ## To upgrade, follow the [Upgrade Instructions](../README.md#upgrading)
 
+# 0.8
+- Fix potential exploit raised by nessus (Plugin #44135) for generic cookie injection.
+
 # 0.7
 - Searching added. New search icon on top right icon bar which opens a searchbox. This icon can be disabled in config. Results are shown in a new page `/search/searchterm` which displays a panel for active tasks that match, then a second panel for inactive matching tasks.
 - CTRL+ENTER key combo added to Task Edit form to submit when in the description textarea.

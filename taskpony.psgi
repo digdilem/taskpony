@@ -54,7 +54,7 @@ our $config = {
 # Global variables that are used throughout - do not change these.
 our $global = {
     app_title => 'Taskpony',                    # Name of app
-    app_version => '0.7',                       # Version of app
+    app_version => '0.8',                       # Version of app
     database_schema_version => 4,               # Target database schema version. If config value is below this, then auto upgrade will be attempted.
     github_version_url => 'https://api.github.com/repos/digdilem/taskpony/releases/latest',     # Used to get latest version for upgrade notification
     app_releases_page => 'https://github.com/digdilem/taskpony',                                # Where new versions are
@@ -2332,6 +2332,7 @@ sub show_maintasks { # show_maintasks() - Show the main list of tasks, either ac
 
 sub show_404 {
     my $badpath = shift;
+    my $display_badpath = html_escape($badpath);
     print STDERR "404 Not Found: $badpath\n";
     my $res = Plack::Response->new(404);
     $res->status(404);
@@ -2360,7 +2361,7 @@ sub show_404 {
                     <div class="error-code">404</div>
                     <h1 class="error-message">Page Not Found</h1>
                     <p class="error-description">$global->{'app_title'} has escaped the paddock!</p>
-                    <p class="error-description small">Path does not exist: <span class="text-white">$badpath</span></p>
+                    <p class="error-description small">Path does not exist: <span class="text-white">$display_badpath</span></p>
                     <a href="/" class="btn btn-lg btn-success">Go back to safety</a>
                 </div>
             </div>
