@@ -250,7 +250,7 @@ my $app = sub {
     # Show /lists page with all lists and management options
     if ($req->path eq "/lists")                              { $res->body(show_lists());                return $res->finalize; }
     # Main landing page, the current task list
-    if ($req->path eq "/" )                                  { $res->body(show_maintasks(1));           return $res->finalize; } # Show active tasks
+    if ($req->path eq "/" )                                  { $res->body(show_maintasks(1, 1));        return $res->finalize; } # Show active tasks
     # As above, but show completed tasks only
     if ($req->path =~ m{^/task_completed/(\d+)$})            { $page->{'list_id'} = $1;  verify_valid_list(1);  $res->body(show_maintasks(2));  return $res->finalize; } # Show completed tasks
     # Show the edit list form (from /lists page)
@@ -1127,17 +1127,18 @@ sub show_alert { # show_alert() - Check ConfigTb for last_alert and if found, sh
         }
     } # End show_alert()
 
-sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_recurring, $show_orphaned, $hide_datatables)
+sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_recurring, $show_orphaned, $hide_datatables, $reload_on_db_change)
     # Return HTML table of tasks with given status (1=active,2=completed) for given list_id (1=all lists)
     # If $show_recurring is 1, shows all recurring tasks regardless of status
     # If $show_orphaned is 1, shows all active tasks that do not belong to an active list.
     # if $hide_datatables is 1, table id will be hidden to suppress datatables
 
-    my ($status, $list_id_param, $not_hidden, $show_recurring, $show_orphaned, $hide_datatables) = @_;
+    my ($status, $list_id_param, $not_hidden, $show_recurring, $show_orphaned, $hide_datatables, $reload_on_db_change) = @_;
     $page->{'list_id'} = $list_id_param;
     $show_recurring = $show_recurring // 0;  # Default to 0 if not provided
     $show_orphaned = $show_orphaned // 0;    # Default to 0 if not provided
     $hide_datatables = $hide_datatables // 0;    # Default to 0 if not provided
+    $reload_on_db_change = $reload_on_db_change // 0;
 
     # Build SQL query
     my $sql = "
@@ -1176,11 +1177,11 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
     # Append ordering and finish query.
 
     # If showing recurring, sort by interval and title. If showing orphaned or normal views, sort by date
-    # Priority tasks (priority 3) appear at the top, then sorted by the original method within each priority group
+    # Priority tasks (priority 3) appear at the top, then sorted by the original method within each priority group -
     if ($show_recurring == 1) {
         $sql .= " ORDER BY t.Priority DESC, t.RecurringIntervalDay ASC, t.Title ASC ";
         } elsif ($status == 2) {
-        $sql .= " ORDER BY t.Priority DESC, t.CompletedDate DESC ";
+        $sql .= " ORDER BY t.CompletedDate DESC ";      # 20261128, Remove priority sorting. it's confusing the output
         } else {
         $sql .= " ORDER BY t.Priority DESC, t.AddedDate DESC ";
         }
@@ -1441,12 +1442,15 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
         ~;
     } # End tasks loop
 
-    # Close table and add JS script to reload page if database has changed (Stats table page only)
+    # Close table; the root task page may reload if the database changes
     $html .= qq~
             </tbody>
         </table>
         <br>
+        ~;
 
+    if ($reload_on_db_change) {
+        $html .= qq~
         <!-- Reload page if DB changed -->
         <script>
         (function () {
@@ -1476,7 +1480,10 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
         setInterval(checkDbStats, $page->{'db_interval_check_ms'});
         })();
         </script> <!-- End DB stats check script -->
+        ~;
+        }
 
+    $html .= qq~
         <!-- Gutter of show_tasks() card -->
 
         <!-- Show Gutter Lefthand side for local choices -->
@@ -2221,6 +2228,7 @@ sub show_settings { # show_settings() - Show a form with all the configurable se
 
 sub show_maintasks { # show_maintasks() - Show the main list of tasks, either active or completed, for a given list or all lists
     my $status = shift || 1;  # Status to show, but default to showing active tasks
+    my $reload_on_db_change = shift || 0;
     my $html = header($status);
 
     # Set default titlebar to be the quick add form for the selected list
@@ -2250,7 +2258,7 @@ sub show_maintasks { # show_maintasks() - Show the main list of tasks, either ac
     if ($status == 2) {
         $html .= show_tasks(2,$page->{'list_id'},0);
         } else { # Else show active tasks
-        $html .= show_tasks(1,$page->{'list_id'},0);
+        $html .= show_tasks(1,$page->{'list_id'},0,0,0,0,$reload_on_db_change);
         }
 
     # End list of tasks, continue with box
