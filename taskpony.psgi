@@ -1343,6 +1343,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
 
         # Completed tasks. Show undo button to mark uncompleted
         if ($status == 2) { # Completed tasks
+            my $completed_date_label = format_completed_date($a->{'CompletedDate'});
             $title_link .= qq~
                     <a
                     href="/task_edit/$a->{'id'}"
@@ -1352,6 +1353,13 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                         <span class="opacity-50">$title</span>
                     </a>
                      ~;
+
+            $end_icons .= qq~
+                <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap ms-2" disabled>
+                    $completed_date_label
+                </button>
+                </span>
+                ~;
 
             $checkbox .= qq~
                 <a href="/task_activate/$a->{'id'}" class="btn btn-outline-$config->{cfg_header_colour} m-0 w-100 h-100 d-flex align-items-center justify-content-center" title="Mark Task as Active" $insert_soundstring>$icons->{'rotate_left'}</a>
@@ -2763,6 +2771,23 @@ sub human_friendly_date { # human_friendly_date($db_date) - Convert a database d
     my $diff_years = int($diff_days / 365);
     return "$diff_years year" . ($diff_years == 1 ? '' : 's') . " ago";
     } # End human_friendly_date()
+
+sub format_completed_date {
+    my ($completed_date) = @_;
+    return 'Completed: date unknown' unless defined $completed_date && length $completed_date;
+
+    my ($year, $month, $day) = $completed_date =~ /^(\d{4})-(\d{2})-(\d{2})/;
+    return "Completed: $completed_date" unless $year && $month >= 1 && $month <= 12 && $day >= 1 && $day <= 31;
+
+    my @month_names = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
+    my $day_suffix = 'th';
+    if ($day % 100 < 11 || $day % 100 > 13) {
+        my %suffixes = (1 => 'st', 2 => 'nd', 3 => 'rd');
+        $day_suffix = $suffixes{$day % 10} // 'th';
+        }
+
+    return "Completed: $day$day_suffix $month_names[$month - 1] $year";
+    }
 
 sub show_search_results { # show_search_results($search_term) - Show search results page for a given search term.
     my ($search_term) = @_;
