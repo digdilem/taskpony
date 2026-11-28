@@ -2779,6 +2779,7 @@ sub format_completed_date {
     my ($year, $month, $day) = $completed_date =~ /^(\d{4})-(\d{2})-(\d{2})/;
     return "Completed: $completed_date" unless $year && $month >= 1 && $month <= 12 && $day >= 1 && $day <= 31;
 
+    $day = 0 + $day;
     my @month_names = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
     my $day_suffix = 'th';
     if ($day % 100 < 11 || $day % 100 > 13) {
