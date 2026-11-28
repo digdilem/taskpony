@@ -751,7 +751,7 @@ sub footer {
                 ordering: true,
                 info:     true,
                 autoWidth: false,
-                columnDefs: [{ width: '10%', targets: 0 }],
+                columnDefs: [{ width: '8%', targets: 0 }],
                 initComplete: function () {
                     \$('#tasks').removeClass('dt-hidden');
                     \$('#hideUntilShow').removeClass('d-none');
@@ -1195,27 +1195,40 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
     my $tasks_id_name = "tasks";
     if ($hide_datatables == 1) { $tasks_id_name = "tasks_no_dt"; }
 
+    my $show_dates = $config->{'cfg_show_dates'} eq 'on';
+    my $show_lists = $config->{'cfg_show_lists'} eq 'on';
+    my ($title_column_width, $date_column_width, $list_column_width);
+    if ($show_dates && $show_lists) {
+        ($title_column_width, $date_column_width, $list_column_width) = ('56%', '22%', '14%');
+        } elsif ($show_dates) {
+        ($title_column_width, $date_column_width) = ('72%', '20%');
+        } elsif ($show_lists) {
+        ($title_column_width, $list_column_width) = ('72%', '20%');
+        } else {
+        $title_column_width = '92%';
+        }
+
     my $html = qq~
         <!-- Start show_tasks() -->
-        <table id="$tasks_id_name" class="display hover table-striped $hidden_string mb-3" style="width:90%">
+        <table id="$tasks_id_name" class="display hover table-striped $hidden_string mb-3" style="width:90%; table-layout:fixed">
             <thead>
                 <tr>
-                    <th>&nbsp;</th>
-                    <th>Title</th>
+                    <th style="width:8%">&nbsp;</th>
+                    <th style="width:$title_column_width">Title</th>
         ~;
 
         # Show or hide date column based on config
         if ($config->{'cfg_show_dates'} eq 'on') {
             if ($status == 1) {  # Active tasks. Show added date
-                $html .= "            <th>Added</th>\n";
+                $html .= qq~<th style="width:$date_column_width">Added</th>\n~;
                 } else { # Completed tasks. Show completed date
-                $html .= "<th>Completed</th>\n";
+                $html .= qq~<th style="width:$date_column_width">Completed</th>\n~;
                 }
             }
 
         # Show or hide list column based on config
         if ($config->{'cfg_show_lists'} eq 'on') {
-                    $html .= qq~<th>List</th>
+                    $html .= qq~<th style="width:$list_column_width">List</th>
                     ~;
             }
 
@@ -1296,7 +1309,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                     data-bs-toggle="tooltip" data-bs-placement="auto"
                     data-bs-html="true"
                     title="$description">
-                        $title
+                        <span class="task-title-text">$title</span>
                     ~;
             if ($description) {
                 $title_link .= qq~<span class="text-$config->{cfg_header_colour}">&nbsp; $smallicons->{'comment'}
@@ -1350,7 +1363,7 @@ sub show_tasks { # show_tasks($status, $page->{'list_id'}, $not_hidden, $show_re
                     class="text-white text-decoration-none"
                     data-bs-toggle="tooltip" data-bs-placement="auto"
                     title="$description Completed ~ . human_friendly_date($a->{'CompletedDate'}) . qq~">
-                        <span class="opacity-50">$title</span>
+                        <span class="task-title-text opacity-50">$title</span>
                     </a>
                      ~;
 
