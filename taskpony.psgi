@@ -172,6 +172,7 @@ my $app = sub {
         }
     if ($page->{'list_id'} == 0)        { $page->{'list_id'} = return_default_listid(); }         # if this is 0, Taskpony has probably just restarted so load the default list
     if ($page->{'default_listid'} == 0) { $page->{'default_listid'} = return_default_listid(); }
+    check_special_day();  # Check for special days and set $page->{'alert_text'} if needed
 
     verify_valid_list($list_switched);      # Verify active list details are valid, force reload if switched
     calculate_stats();                          # Update stats hashref if needed
@@ -2679,6 +2680,10 @@ sub run_daily_tasks {  # Run any daily tasks we need to. Return if already run t
     # We ran run_daily_tasks() today, so let's update the last run time and return
     $dbh->do("UPDATE ConfigTb SET value = date('now') WHERE key = 'cfg_last_daily_run'") or print STDERR "WARN: Failed to update last daily run date: " . $dbh->errstr;
 
+    return;
+    } # End run_daily_tasks()
+
+sub check_special_day {
     # Frivolity: Check if a special date and change the logo
     # If month is December and day is between 20 and 31, show a festive icon
     my ($sec,$min,$hour,$mday,$mon,$year) = localtime();
@@ -2689,9 +2694,7 @@ sub run_daily_tasks {  # Run any daily tasks we need to. Return if already run t
         $global->{'taskpony_icon'} = 'taskpony-logo.png';  # Reset to normal logo
         }
     # Back to seriousness
-
-    return;
-    } # End run_daily_tasks()
+    }
 
 sub calculate_stats { # calculate_stats() Calculate stats and populate the global $stats hashref
     # Check to see whether we've run this recently. If so, return before hitting the database
