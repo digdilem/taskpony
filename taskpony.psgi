@@ -2334,7 +2334,7 @@ sub show_maintasks { # show_maintasks() - Show the main list of tasks, either ac
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="clear_colours" id="clear_colours">
                                 <label class="form-check-label" for="clear_colours" data-bs-toggle="tooltip" data-bs-placement="auto" title="Check this to remove special highlight colouring for this List">
-                                    Remove from Quickswitcher
+                                    Hide from Quickswitcher
                                 </label>
                             </div>
                         </div>
@@ -2928,7 +2928,7 @@ sub action_task_complete { # Set task nn as completed  (Status 2) in TasksTb
             );
         eval { $sth->execute($task_id); 1 } or print STDERR "Setting task $task_id as completed failed: $@";
         $stats->{'tasks_completed_today'} += 1;
-        add_alert("Task #$task_id marked as completed. $stats->{'tasks_completed_today'} tasks completed today!");
+        add_alert("Task #$task_id marked as completed. $stats->{'tasks_completed_today'} tasks completed today!  <a href=\"/task_activate/$task_id\">Undo</a>");
         } else {
         print STDERR "WARN: Invalid task ID ($task_id) passed to action_task_complete\n";
         }

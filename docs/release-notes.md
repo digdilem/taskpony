@@ -4,10 +4,13 @@
 
 # 0.8
 - Fix potential exploit raised by nessus (Plugin #44135) for generic cookie injection.
-- Removed "priority" for default sorting for completed tasks, which is confusing when users expect to see most recently completed at the top.
+- Removed "priority" column for default sorting for completed tasks, which is confusing when users expect to see most recently completed at the top.
 - Fix bug that caused non-home pages to reload when the database mtime has changed.
 - On the completed page, show Completion date for each task
 - On the completed page, if there are long task titles sometimes only the Title column renders. Force them to wrap to a max of two lines
+- In "List Edit" page `/list_edit`, change wording from "Remove from Quickswitcher" to "Hide in Quickswitcher" for clarity
+- Ponder but discard idea to remove IsRecurring toggle and column and rely in RecurringIntervalDay not being 0 or NULL to determine whether a task is recurring. This would break the use-case where tasks may be toggled recurring on and off but the user wants to retain the RecurringIntervalDay value.
+- When a task is marked as completed, added a link to Undo on the Popup "Task #NN marked as completed. NN tasks completed today!  Undo"
 
 # 0.7
 - Searching added. New search icon on top right icon bar which opens a searchbox. This icon can be disabled in config. Results are shown in a new page `/search/searchterm` which displays a panel for active tasks that match, then a second panel for inactive matching tasks.
