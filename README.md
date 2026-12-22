@@ -45,7 +45,7 @@ Taskpony is a self-hosted tasks app. Unlike many, it's explicitly a single-user 
 
 # AI Disclosure
 
-Taskpony is *not* vibe-coded. The code is entirely written by an experienced Perl programmer who wrote their first code in 1981. Copilot is enabled in Vscode for autocomplete and linting, and occasionally I will use use a chatbot to explore ideas and methods, but no LLM changes the code.
+Taskpony is *not* vibe-coded. The code is entirely written by an experienced Perl programmer who wrote their first code in 1981. Copilot is enabled in Vscode for autocomplete and linting, and occasionally I will use use a chatbot to explore ideas and methods, and it did the logo, but no LLM changes the code. This code is human maintainable.
 
 # Quick start
 
