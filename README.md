@@ -43,6 +43,10 @@ Taskpony is a self-hosted tasks app. Unlike many, it's explicitly a single-user 
 - [Try the Demo!](https://relieved-irma-digital-dilemma2-5693a6d5.koyeb.app/)
 - [Demo Site 2](https://taskpony.onrender.com)
 
+# AI Disclosure
+
+Taskpony is *not* vibe-coded. The code is entirely written by an experienced Perl programmer who wrote their first code in 1981. Copilot is enabled in Vscode for autocomplete and linting, and occasionally I will use use a chatbot to explore ideas and methods, but no LLM changes the code.
+
 # Quick start
 
 Pick one of these options and then visit port `5000` in your browser:
