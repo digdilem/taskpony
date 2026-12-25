@@ -1,0 +1,25 @@
+
+name: Perl Linter
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  perlcritic:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Perl::Critic
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y perl libperl-critic-perl
+
+      - name: Run Perl::Critic
+        run: |
+          find . -type f \( -name "*.pl" -o -name "*.pm" -o -name "*.t" \) \
+            -not -path "./.git/*" \
+            -print0 | xargs -0 -r perlcritic --severity 4

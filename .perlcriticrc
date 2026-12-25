@@ -1,0 +1,2 @@
+[Perl::Critic::Policy::Variables::ProhibitAugmentedAssignmentInDeclaration]
+allow_our = 1
