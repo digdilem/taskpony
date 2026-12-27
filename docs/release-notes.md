@@ -2,7 +2,7 @@
 
 ## To upgrade, follow the [Upgrade Instructions](../README.md#upgrading)
 
-# 0.8
+# 0.8 - Released December 28th 2026
 - Fix potential exploit raised by nessus (Plugin #44135) for generic cookie injection.
 - Removed "priority" column for default sorting for completed tasks, which is confusing when users expect to see most recently completed at the top.
 - Fix bug that caused non-home pages to reload when the database mtime has changed.
@@ -11,7 +11,7 @@
 - In "List Edit" page `/list_edit`, change wording from "Remove from Quickswitcher" to "Hide in Quickswitcher" for clarity
 - Ponder but discard idea to remove IsRecurring toggle and column and rely in RecurringIntervalDay not being 0 or NULL to determine whether a task is recurring. This would break the use-case where tasks may be toggled recurring on and off but the user wants to retain the RecurringIntervalDay value.
 - When a task is marked as completed, added a link to Undo on the Popup "Task #NN marked as completed. NN tasks completed today!  Undo"
-- Moved the Special date check outside of run_daily_tasks() as it was getting reset on taskpony restart and not updating until the day rolled over. Gotta have tinsel.
+- Moved the Special date check outside of run_daily_tasks() as it was getting reset on taskpony restart and not updating until the day rolled over. Also add a global config variable to prevent is spamming console. Gotta have tinsel.
 
 # 0.7
 - Searching added. New search icon on top right icon bar which opens a searchbox. This icon can be disabled in config. Results are shown in a new page `/search/searchterm` which displays a panel for active tasks that match, then a second panel for inactive matching tasks.

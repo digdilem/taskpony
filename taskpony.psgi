@@ -60,6 +60,7 @@ our $global = {
     app_releases_page => 'https://github.com/digdilem/taskpony',                                # Where new versions are
     new_version_available => 0,                 # Set to 1 if a new version is available on github
     taskpony_icon => 'taskpony-logo.png',       # Default icon file name in ./static dir
+    special_day_last_logged => '',              # Date the special-day message was last logged
     tooltip_delay => 'show: 250, hide: 1',      # Global tooltip delay for all tooltips in the app
     debug => 0,                                 # Set to 1 to enable debug messages to STDERR
     running_in_docker => 0,                     # Set to 1 if running in docker, 0 if not
@@ -2687,9 +2688,13 @@ sub check_special_day {
     # Frivolity: Check if a special date and change the logo
     # If month is December and day is between 20 and 31, show a festive icon
     my ($sec,$min,$hour,$mday,$mon,$year) = localtime();
+    my $today = sprintf('%04d-%02d-%02d', $year + 1900, $mon + 1, $mday);
     if ( ($mon == 11) && ($mday >= 20) && ($mday <= 31) ) {
         $global->{'taskpony_icon'} = 'taskpony-logo-xmas.png';
-        print STDERR "Taskponies love Christmas!\n";
+        if ($global->{'special_day_last_logged'} ne $today) {
+            print STDERR "Taskponies love Christmas!\n";
+            $global->{'special_day_last_logged'} = $today;
+            }
         } else {
         $global->{'taskpony_icon'} = 'taskpony-logo.png';  # Reset to normal logo
         }
