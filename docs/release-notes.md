@@ -13,7 +13,7 @@
 - When a task is marked as completed, added a link to Undo on the Popup "Task #NN marked as completed. NN tasks completed today!  Undo"
 - Moved the Special date check outside of run_daily_tasks() as it was getting reset on taskpony restart and not updating until the day rolled over. Also add a global config variable to prevent is spamming console. Gotta have tinsel.
 
-# 0.7
+# 0.7 - Not released
 - Searching added. New search icon on top right icon bar which opens a searchbox. This icon can be disabled in config. Results are shown in a new page `/search/searchterm` which displays a panel for active tasks that match, then a second panel for inactive matching tasks.
 - CTRL+ENTER key combo added to Task Edit form to submit when in the description textarea.
 - Changed sort of Archived-Lists from DeletedDate to Title
