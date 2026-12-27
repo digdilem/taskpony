@@ -11,11 +11,16 @@ if [[ -z "$ver" ]]; then
 fi
 
 # 1. Fetch latest from local repo
-echo "Fetching latest from local repo and merging dev into main..."
-cd /opt/taskpony
-git checkout main
-git pull origin main
-git merge dev
+#echo "Fetching latest from local repo and merging dev into main..."
+#cd /opt/taskpony
+#git checkout main
+#git pull origin main
+# git merge dev
+
+echo Pushing this to local gitea repo
+git add .
+git commit -m "Release $ver"
+git push origin main
 
 echo "Press any key to continue, or Ctrl+C to abort...  Next step, tag version $ver"
 read -r -n 1 -s

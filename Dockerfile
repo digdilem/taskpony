@@ -42,6 +42,4 @@ ENV PATH="/opt/taskpony/local/bin:${PATH}"
 
 EXPOSE 5000
 
-USER 1000
-
 CMD ["plackup", "-p", "5000", "taskpony.psgi"]
